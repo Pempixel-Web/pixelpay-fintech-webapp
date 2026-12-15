@@ -25,6 +25,20 @@ with vanilla JavaScript and modern CSS.
 - **Data Persistence** — demo accounts, sessions, and theme preference are all
   stored in `localStorage`. No backend or real payment processing is involved.
 
+## 🎨 Design system
+Styling is split into a small shared layer and two screen files:
+
+| File | Purpose |
+| --- | --- |
+| `css/base.css` | Design tokens (colour, radius, spacing, type, shadows), light/dark theme variables, reset, and shared primitives (`.btn`, `.input`, `.card`, `.icon-btn`, `.field`). |
+| `css/login.css` | Login + registration screens (same card, same controls). |
+| `css/profile.css` | Dashboard: header, account banner, summary cards, quick actions, transactions table, modal. |
+
+- **Theme:** `body.dark-theme` swaps the semantic tokens in `base.css`; no component hard-codes a light colour.
+- **Breakpoints:** mobile ≤ 640px, tablet 641–1023px, desktop ≥ 1024px.
+- **Typography:** Inter (variable, self-hosted in `fonts/`, SIL OFL licence in `fonts/Inter-LICENSE.txt`), with Roboto as fallback.
+- **Logo:** `imgs/pixelpay-trim.png` is the original logo with its transparent padding cropped (for exact header alignment); `imgs/pixelpaylogin.png` (white lettering) is used automatically in dark theme.
+
 ## 🛠️ Technologies
 - **Frontend**: Vanilla JavaScript, HTML5, CSS3
 - **Styling**: CSS Grid, Flexbox, Custom Properties

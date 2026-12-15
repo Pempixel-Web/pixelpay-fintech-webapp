@@ -16,7 +16,8 @@
     <!-- Favicon -->
     <link rel="icon" href="imgs/logos.png" />
 
-    <!-- CSS Link -->
+    <!-- CSS Link: tokens + shared primitives first, then screen styles -->
+    <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/login.css" />
     <link rel="stylesheet" href="css/profile.css" />
 
@@ -30,46 +31,59 @@
   <body>
     <!-- Start login-form -->
     <div class="login-form">
-      <!-- Pixelpay -->
-      <div class="logo">
-        <img src="imgs/pixelpaylogin.png" alt="Pixel Pay">
-      </div>
-      <!-- Pixelpay -->
-      <form action="#" class="form" id="login-form-el">
+      <form action="#" class="form" id="login-form-el" novalidate>
+        <div class="auth-brand">
+          <img class="logo-on-light" src="imgs/pixelpay-trim.png" alt="Pixel Pay" />
+          <img class="logo-on-dark" src="imgs/pixelpaylogin.png" alt="Pixel Pay" />
+        </div>
+
         <!-- Start title Form -->
-        <p class="text-login">Login to Pixel Pay</p>
+        <div class="auth-header">
+          <h1 class="text-login">Login to Pixel Pay</h1>
+          <p class="auth-subtitle">Enter your details to access your account.</p>
+        </div>
         <!-- End title Form -->
 
-        <!-- Start username Input -->
-        <div class="username">
-          <input
-            type="text"
-            placeholder="Enter your username"
-            class="input-username"
-            id="input-username"
-            autocomplete="off"
-          />
-        </div>
-        <!-- End username Input -->
+        <div class="auth-fields">
+          <!-- Start username Input -->
+          <div class="field username">
+            <label for="input-username">Username</label>
+            <input
+              type="text"
+              placeholder="Enter your username"
+              class="input input-username"
+              id="input-username"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+            />
+          </div>
+          <!-- End username Input -->
 
-        <!-- Start password Input -->
-        <div class="password">
-          <input
-            type="password"
-            placeholder="Enter your password"
-            class="input-password"
-            id="input-password"
-          />
+          <!-- Start password Input -->
+          <div class="field password">
+            <label for="input-password">Password</label>
+            <div class="input-wrap has-toggle">
+              <input
+                type="password"
+                placeholder="Enter your password"
+                class="input input-password"
+                id="input-password"
+                autocomplete="current-password"
+              />
+              <button type="button" class="toggle-password" aria-label="Show password" aria-pressed="false">
+                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <!-- End password Input -->
         </div>
-        <!-- End password Input -->
+
+        <div class="message" role="alert"></div>
 
         <!-- Start btn -->
-        <div class="btn">
-          <button class="form-btn" type="submit">Go to your account</button>
-        </div>
+        <button class="btn btn-primary btn-block form-btn" type="submit">Go to your account</button>
         <!-- End btn -->
-
-        <div class="message"></div>
 
         <!-- Start switch-to-signup -->
         <p class="switch-form-text">
@@ -83,56 +97,73 @@
 
     <!-- Start signup-form -->
     <div class="login-form signup-form" style="display: none;">
-      <div class="logo">
-        <img src="imgs/pixelpaylogin.png" alt="Pixel Pay">
-      </div>
-      <form action="#" class="form" id="signup-form-el">
-        <p class="text-login">Create your account</p>
-
-        <div class="username">
-          <input
-            type="text"
-            placeholder="Full name"
-            class="input-fullname"
-            id="input-fullname"
-            autocomplete="off"
-          />
+      <form action="#" class="form" id="signup-form-el" novalidate>
+        <div class="auth-brand">
+          <img class="logo-on-light" src="imgs/pixelpay-trim.png" alt="Pixel Pay" />
+          <img class="logo-on-dark" src="imgs/pixelpaylogin.png" alt="Pixel Pay" />
         </div>
 
-        <div class="username">
-          <input
-            type="text"
-            placeholder="Choose a username"
-            class="input-new-username"
-            id="input-new-username"
-            autocomplete="off"
-          />
+        <div class="auth-header">
+          <h1 class="text-login">Create your account</h1>
+          <p class="auth-subtitle">It only takes a minute to get started.</p>
         </div>
 
-        <div class="username">
-          <input
-            type="email"
-            placeholder="Email address"
-            class="input-email"
-            id="input-email"
-            autocomplete="off"
-          />
+        <div class="auth-fields">
+          <div class="field username">
+            <label for="input-fullname">Full name</label>
+            <input
+              type="text"
+              placeholder="Full name"
+              class="input input-fullname"
+              id="input-fullname"
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="field username">
+            <label for="input-new-username">Username</label>
+            <input
+              type="text"
+              placeholder="Choose a username"
+              class="input input-new-username"
+              id="input-new-username"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="field username">
+            <label for="input-email">Email address</label>
+            <input
+              type="email"
+              placeholder="Email address"
+              class="input input-email"
+              id="input-email"
+              autocomplete="email"
+            />
+          </div>
+
+          <div class="field password">
+            <label for="input-new-password">Password</label>
+            <div class="input-wrap has-toggle">
+              <input
+                type="password"
+                placeholder="Create a password"
+                class="input input-new-password"
+                id="input-new-password"
+                autocomplete="new-password"
+              />
+              <button type="button" class="toggle-password" aria-label="Show password" aria-pressed="false">
+                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="password">
-          <input
-            type="password"
-            placeholder="Create a password"
-            class="input-new-password"
-            id="input-new-password"
-          />
-        </div>
+        <div class="message signup-message" role="alert"></div>
 
-        <div class="btn">
-          <button class="form-btn" type="submit">Create account</button>
-        </div>
-
-        <div class="message signup-message"></div>
+        <button class="btn btn-primary btn-block form-btn" type="submit">Create account</button>
 
         <p class="switch-form-text">
           Already have an account?
@@ -146,158 +177,232 @@
     <div class="user-panel">
 
       <!-- Top navbar -->
-      <div class="topbar">
-        <div class="logo1">
-          <img src="imgs/pixelpay.png" alt="Pixel Pay">
-        </div>
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="logo1">
+            <img class="logo-on-light" src="imgs/pixelpay-trim.png" alt="Pixel Pay" />
+            <img class="logo-on-dark" src="imgs/pixelpaylogin.png" alt="Pixel Pay" />
+          </div>
 
-        <!-- Desktop controls -->
-        <div class="div-darkmode">
-          <img class="profile-acc" src="imgs/profile.png" alt="profile">
-          <button id="theme-toggle" class="btn-modeChange">
-            <span id="theme-icon">🌙</span>
+          <!-- Desktop controls -->
+          <div class="div-darkmode">
+            <button id="theme-toggle" class="icon-btn btn-modeChange" type="button" aria-label="Toggle dark mode">
+              <i id="theme-icon" class="fa-solid fa-moon" aria-hidden="true"></i>
+            </button>
+            <img class="profile-acc" src="imgs/profile.png" alt="Profile photo" />
+            <button class="btn btn-secondary btn-sm btn-logout" type="button">
+              <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout
+            </button>
+          </div>
+
+          <!-- Mobile hamburger -->
+          <button
+            class="icon-btn hamburger"
+            id="hamburger-btn"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
           </button>
-          <button class="btn-logout">Logout</button>
         </div>
 
-        <!-- Mobile hamburger -->
-        <button class="hamburger" id="hamburger-btn" aria-label="Open menu">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-      </div>
+        <!-- Mobile slide-down menu -->
+        <div class="mobile-menu" id="mobile-menu">
+          <button class="mobile-menu-item" id="mobile-theme-toggle" type="button">
+            <i id="mobile-theme-icon" class="fa-solid fa-moon" aria-hidden="true"></i> Toggle theme
+          </button>
+          <button class="mobile-menu-item btn-logout-mobile" type="button">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout
+          </button>
+        </div>
+        <!-- end mobile menu -->
+      </header>
       <!-- end topbar -->
 
-      <!-- Mobile slide-down menu -->
-      <div class="mobile-menu" id="mobile-menu">
-        <button class="mobile-menu-item" id="mobile-theme-toggle">
-          <span id="mobile-theme-icon">🌙</span> Toggle theme
-        </button>
-        <button class="mobile-menu-item btn-logout-mobile">
-          <i class="fa-solid fa-right-from-bracket"></i> Logout
-        </button>
-      </div>
-      <!-- end mobile menu -->
+      <main class="dashboard">
 
-      <!-- Start --- Top List --- User Information -->
-      <div class="info__user-panel">
-        <div class="user-info">
-          <div class="user-info__left">
-            <div class="fullName"></div>
-            <div style="color: #fbd9d9;" class="email"></div>
+        <!-- Start --- Top List --- User Information -->
+        <section class="info__user-panel" aria-label="Account information">
+          <div class="user-info">
+            <div class="user-info__left">
+              <p class="account-eyebrow">Welcome back</p>
+              <h1 class="fullName">Your account</h1>
+              <p class="email"></p>
+            </div>
           </div>
-        </div>
-        <div class="user-detail">
-          <div class="user-detail__left">
-            <span>Account No:</span>
-            <div style="font-weight: bolder;" class="id"></div>
-            <div style="color: #fbd9d9;" class="joinDate"></div>
+          <dl class="user-detail">
+            <div class="user-detail__item">
+              <dt>Account no.</dt>
+              <dd class="id"></dd>
+            </div>
+            <div class="user-detail__item">
+              <dt>Member since</dt>
+              <dd class="joinDate"></dd>
+            </div>
+          </dl>
+        </section>
+        <!-- End --- Top List --- User Information -->
+
+        <!-- Start --- Stat Cards: Balance / Income / Expenses -->
+        <section class="stats-row" aria-label="Financial summary">
+          <article class="card stat-card stat-balance">
+            <div class="stat-head">
+              <span class="stat-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
+              <span class="stat-label">Balance</span>
+            </div>
+            <div class="stat-value"><span class="currency">₦</span><span class="balance"></span></div>
+            <p class="stat-note">Current balance</p>
+          </article>
+          <article class="card stat-card stat-income">
+            <div class="stat-head">
+              <span class="stat-icon"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+              <span class="stat-label">Income</span>
+            </div>
+            <div class="stat-value"><span class="currency">₦</span><span class="income"></span></div>
+            <p class="stat-note">Successful deposits</p>
+          </article>
+          <article class="card stat-card stat-expenses">
+            <div class="stat-head">
+              <span class="stat-icon"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+              <span class="stat-label">Expenses</span>
+            </div>
+            <div class="stat-value"><span class="currency">₦</span><span class="expenses"></span></div>
+            <p class="stat-note">Successful withdrawals</p>
+          </article>
+        </section>
+        <!-- End Stat Cards -->
+
+        <!-- Start --- Quick Actions -->
+        <section class="card change__user-panel" aria-labelledby="quick-actions-title">
+          <div class="panel-head">
+            <h2 class="quick" id="quick-actions-title">Quick Actions</h2>
           </div>
-        </div>
-      </div>
-      <!-- End --- Top List --- User Information -->
+          <div class="services-container">
 
-      <!-- Start --- Stat Cards: Balance / Income / Expenses -->
-      <div class="stats-row">
-        <div class="stat-card stat-balance">
-          <div class="stat-label"><i class="fa-solid fa-wallet"></i> Balance</div>
-          <div class="stat-value balance"></div>
-        </div>
-        <div class="stat-card stat-income">
-          <div class="stat-label"><i class="fa-solid fa-arrow-down"></i> Income</div>
-          <div class="stat-value income"></div>
-        </div>
-        <div class="stat-card stat-expenses">
-          <div class="stat-label"><i class="fa-solid fa-arrow-up"></i> Expenses</div>
-          <div class="stat-value expenses"></div>
-        </div>
-      </div>
-      <!-- End Stat Cards -->
+            <button type="button" class="service-card" id="action-send" aria-expanded="false" aria-controls="send-form">
+              <span class="action-icon-wrap"><i class="fa-solid fa-paper-plane action-icon" aria-hidden="true"></i></span>
+              <span class="service-text">
+                <span class="service-title">Send Money</span>
+                <span class="service-desc">Transfer to another user</span>
+              </span>
+              <i class="fa-solid fa-chevron-right service-arrow" aria-hidden="true"></i>
+            </button>
 
-      <!-- Start --- Right List --- Quick Actions -->
-      <div class="change__user-panel">
-        <p class="quick">Quick Actions</p>
-        <div class="services-container">
+            <button type="button" class="service-card" id="action-add" aria-expanded="false" aria-controls="add-form">
+              <span class="action-icon-wrap"><i class="fa-solid fa-circle-plus action-icon" aria-hidden="true"></i></span>
+              <span class="service-text">
+                <span class="service-title">Add Money</span>
+                <span class="service-desc">Top up your balance</span>
+              </span>
+              <i class="fa-solid fa-chevron-right service-arrow" aria-hidden="true"></i>
+            </button>
 
-          <div class="service-card" id="action-send">
-            <i class="fa-solid fa-paper-plane action-icon"></i>
-            <h3>Send Money</h3>
-            <p>Transfer to another user</p>
+            <button type="button" class="service-card" id="action-transactions" aria-haspopup="dialog">
+              <span class="action-icon-wrap"><i class="fa-solid fa-receipt action-icon" aria-hidden="true"></i></span>
+              <span class="service-text">
+                <span class="service-title">Transactions</span>
+                <span class="service-desc">View full history</span>
+              </span>
+              <i class="fa-solid fa-chevron-right service-arrow" aria-hidden="true"></i>
+            </button>
+
           </div>
 
-          <div class="service-card" id="action-add">
-            <i class="fa-solid fa-circle-plus action-icon"></i>
-            <h3>Add Money</h3>
-            <p>Top up your balance</p>
+          <!-- Quick action forms (shown inline when toggled) -->
+          <div class="action-form" id="send-form" style="display:none;">
+            <p class="action-form-title">Send money</p>
+            <div class="field">
+              <label for="send-to">Recipient username</label>
+              <input type="text" id="send-to" class="input input-send-to" placeholder="e.g. user2" autocomplete="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="send-amount">Amount</label>
+              <div class="input-wrap has-prefix">
+                <span class="input-prefix" aria-hidden="true">₦</span>
+                <input type="number" id="send-amount" class="input input-send-amount" placeholder="0.00" inputmode="decimal" min="0" step="any" />
+              </div>
+            </div>
+            <p class="form-error" role="alert" hidden></p>
+            <button type="button" class="btn btn-primary btn-block btn-transaction btn-send">Send</button>
           </div>
 
-          <div class="service-card" id="action-transactions">
-            <i class="fa-solid fa-receipt action-icon"></i>
-            <h3>Transactions</h3>
-            <p>View full history</p>
+          <div class="action-form" id="add-form" style="display:none;">
+            <p class="action-form-title">Add money</p>
+            <div class="field">
+              <label for="deposit-amount">Amount to add</label>
+              <div class="input-wrap has-prefix">
+                <span class="input-prefix" aria-hidden="true">₦</span>
+                <input type="number" id="deposit-amount" class="input input-deposit" placeholder="0.00" inputmode="decimal" min="0" step="any" />
+              </div>
+            </div>
+            <p class="form-error" role="alert" hidden></p>
+            <button type="button" class="btn btn-primary btn-block btn-transaction btn-deposit">Add Money</button>
           </div>
+        </section>
+        <!-- End --- Quick Actions -->
 
-        </div>
-        <!-- Quick action forms (shown inline when toggled) -->
-        <div class="action-form" id="send-form" style="display:none;">
-          <input type="text" class="input-send-to" placeholder="Recipient username" autocomplete="off" />
-          <input type="number" class="input-send-amount" placeholder="Amount" />
-          <button class="btn-transaction btn-send">Send</button>
-        </div>
+        <!-- Start --- User Transactions -->
+        <section class="card badge__user-panel" aria-labelledby="recent-title">
+          <div class="txn-header-row">
+            <h2 class="quick" id="recent-title">Recent Transactions</h2>
+            <button type="button" class="link-btn" id="view-all-transactions">View all</button>
+          </div>
+          <div class="table-scroll">
+            <table class="badge-table">
+              <thead>
+                <tr class="tr">
+                  <th class="table-head" scope="col">Type</th>
+                  <th class="table-head" scope="col">Description</th>
+                  <th class="table-head" scope="col">Date</th>
+                  <th class="table-head" scope="col">Status</th>
+                  <th class="table-head num" scope="col">Amount</th>
+                </tr>
+              </thead>
+              <tbody class="tbody"></tbody>
+            </table>
+          </div>
+        </section>
+        <!-- End --- User Transactions -->
 
-        <div class="action-form" id="add-form" style="display:none;">
-          <input type="number" class="input-deposit" placeholder="Amount to add" />
-          <button class="btn-transaction btn-deposit">Add Money</button>
-        </div>
-      </div>
-      <!-- End --- Right List --- Quick Actions -->
-
-      <!-- Start --- Left List --- User Transactions -->
-      <div class="badge__user-panel">
-        <div class="txn-header-row">
-          <p class="quick">Recent Transactions</p>
-        </div>
-        <div class="table-scroll">
-          <table class="badge-table">
-            <thead>
-              <tr class="tr">
-                <th class="table-head">Type</th>
-                <th class="table-head">Amount</th>
-                <th class="table-head">Date</th>
-                <th class="table-head">Description</th>
-                <th class="table-head">Status</th>
-              </tr>
-            </thead>
-            <tbody class="tbody"></tbody>
-          </table>
-        </div>
-      </div>
-      <!-- End --- Left List --- User Transactions -->
+      </main>
     </div>
     <!-- End User Panel -->
 
     <!-- Full Transactions Modal -->
     <div class="modal-overlay" id="transactions-modal">
-      <div class="modal-box">
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="all-transactions-title">
         <div class="modal-header">
-          <p class="quick">All Transactions</p>
-          <button class="modal-close" id="close-transactions-modal">&times;</button>
+          <h2 class="quick" id="all-transactions-title">All Transactions</h2>
+          <button type="button" class="icon-btn modal-close" id="close-transactions-modal" aria-label="Close">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
         </div>
-        <div class="table-scroll modal-table-scroll">
-          <table class="badge-table">
-            <thead>
-              <tr class="tr">
-                <th class="table-head">Type</th>
-                <th class="table-head chevron-head">
-                  <i class="fa-solid fa-chevron-down"></i>
-                  Amount
-                </th>
-                <th class="table-head">Date</th>
-                <th class="table-head">Description</th>
-                <th class="table-head">Status</th>
-              </tr>
-            </thead>
-            <tbody class="tbody-full"></tbody>
-          </table>
+        <div class="modal-toolbar">
+          <button type="button" class="chevron-head" aria-label="Sort by amount">
+            Sort by amount <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="table-scroll modal-table-scroll">
+            <table class="badge-table">
+              <thead>
+                <tr class="tr">
+                  <th class="table-head" scope="col">Type</th>
+                  <th class="table-head" scope="col">Description</th>
+                  <th class="table-head" scope="col">Date</th>
+                  <th class="table-head" scope="col">Status</th>
+                  <th class="table-head num" scope="col" aria-sort="ascending">
+                    <button type="button" class="chevron-head" aria-label="Sort by amount">
+                      Amount <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="tbody-full"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

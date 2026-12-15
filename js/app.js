@@ -119,8 +119,17 @@ const btn_deposit = document.querySelector(".btn-deposit");
 const transactionsModal = document.getElementById("transactions-modal");
 const closeTransactionsModal = document.getElementById("close-transactions-modal");
 
-// Chevron Icon for Sorting Amount Column (in modal now)
-const chevron_down = document.querySelector(".chevron-head");
+// Sort triggers for the Amount column (table header + mobile toolbar, both in the modal)
+const sortTriggers = document.querySelectorAll(".chevron-head");
+const amountHeader = document.querySelector("th[aria-sort]");
+const viewAllBtn = document.getElementById("view-all-transactions");
+
+// Inline form feedback
+const sendError = sendForm.querySelector(".form-error");
+const addError = addForm.querySelector(".form-error");
+
+// Password visibility toggles
+const passwordToggles = document.querySelectorAll(".toggle-password");
 
 // Dark mode
 const toggleButton = document.getElementById("theme-toggle");
@@ -135,6 +144,37 @@ const mobileMenu = document.getElementById("mobile-menu");
 
 // Reset User
 let currentUser = null;
+
+// =====================================================
+// --- Presentation helpers (formatting + safe HTML) ---
+// =====================================================
+const LOCALE = "en-NG";
+
+function formatAmount(value) {
+  return Number(value).toLocaleString(LOCALE, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+// "2023-10-01" -> "1 Oct 2023" (falls back to the raw string if unparseable)
+function formatDate(dateStr) {
+  const [y, m, d] = String(dateStr).split("-").map(Number);
+  const date = new Date(y, (m || 1) - 1, d || 1);
+  if (Number.isNaN(date.getTime())) return String(dateStr);
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// Transaction descriptions can contain user input (e.g. "Sent to <recipient>"),
+// so escape before inserting into innerHTML.
+function escapeHTML(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 // =====================================================
 // --- Local account storage helpers (signup accounts) ---
@@ -195,12 +235,14 @@ showSignupLink?.addEventListener("click", (e) => {
   e.preventDefault();
   loginPanel.style.display = "none";
   signupPanel.style.display = "flex";
+  resetPasswordToggles();
 });
 
 showLoginLink?.addEventListener("click", (e) => {
   e.preventDefault();
   signupPanel.style.display = "none";
   loginPanel.style.display = "flex";
+  resetPasswordToggles();
 });
 
 // =====================================================
@@ -234,6 +276,7 @@ signupFormEl.addEventListener("submit", (e) => {
   const passwordVal = newPasswordInput.value;
 
   signupMessageDiv.style.display = "flex";
+  signupMessageDiv.classList.remove("is-success");
 
   if (!fullNameVal || !usernameVal || !emailVal || !passwordVal) {
     signupMessageDiv.textContent = "Please fill in all fields.";
@@ -261,7 +304,7 @@ signupFormEl.addEventListener("submit", (e) => {
   customUsers.push(newUser);
   saveCustomUsers(customUsers);
 
-  signupMessageDiv.style.color = "#bff7c9";
+  signupMessageDiv.classList.add("is-success");
   signupMessageDiv.textContent = "Account created! You can now log in.";
 
   signupFormEl.reset();
@@ -273,7 +316,9 @@ signupFormEl.addEventListener("submit", (e) => {
     usernameInput.value = usernameVal;
     passwordInput.value = "";
     passwordInput.focus();
-    signupMessageDiv.style.color = "";
+    signupMessageDiv.classList.remove("is-success");
+    signupMessageDiv.style.display = "none";
+    resetPasswordToggles();
   }, 1200);
 });
 
@@ -286,58 +331,66 @@ function loadDashboard() {
 
   // Top Dashboard: Display user details
   fullName.textContent = user.fullName;
-  email.textContent = `(${user.email})`;
-  balance.textContent = user.balance.toLocaleString();
+  email.textContent = user.email;
+  balance.textContent = formatAmount(user.balance);
   id.textContent = user.accountNumber;
-  joinDate.textContent = `(${user.joinDate})`;
+  joinDate.textContent = formatDate(user.joinDate);
 
   // Calculate income (successful deposits) and expenses (successful withdrawals)
   const depositTotal = user.transactions.reduce((acc, curr) => {
     return curr.type === "deposit" && curr.status === "Successful" ? acc + curr.amount : acc;
   }, 0);
-  income.textContent = depositTotal.toLocaleString();
+  income.textContent = formatAmount(depositTotal);
 
   const withdrawTotal = user.transactions.reduce((acc, curr) => {
     return curr.type === "withdrawal" && curr.status === "Successful" ? acc + curr.amount : acc;
   }, 0);
-  expenses.textContent = withdrawTotal.toLocaleString();
+  expenses.textContent = formatAmount(withdrawTotal);
 
   // --- Recent transactions (small list): most recent 5 by date ---
-  const recent = [...user.transactions]
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .slice(0, 5);
+  // Same-day transactions: the one added last (higher index) is shown first.
+  const recent = user.transactions
+    .map((t, index) => ({ t, index }))
+    .sort((a, b) => new Date(b.t.date) - new Date(a.t.date) || b.index - a.index)
+    .slice(0, 5)
+    .map(({ t }) => t);
 
   tbody.innerHTML = renderRows(recent);
-  colorStatuses(tbody);
 
   // --- Full transactions (modal): sortable by amount ---
   renderFullTransactions(user);
 }
 
-function renderRows(list) {
-  return list
-    .map(
-      (transaction) => `
-    <tr>
-      <td>${transaction.type === "deposit" ? "Deposit" : "Withdraw"}</td>
-      <td>${transaction.type === "deposit" ? "+" : "-"}${transaction.amount.toLocaleString()}</td>
-      <td>${transaction.date.replace(/-/g, "/")}</td>
-      <td>${transaction.description}</td>
-      <td>${transaction.status}</td>
-    </tr>
-  `
-    )
-    .join("");
+function statusClass(status) {
+  const value = String(status).trim();
+  if (value === "Successful") return "is-success";
+  if (value === "Pending") return "is-pending";
+  return "";
 }
 
-function colorStatuses(tableBody) {
-  tableBody.querySelectorAll("tr td:nth-child(5)").forEach((td) => {
-    if (td.textContent.trim() === "Successful") {
-      td.style.color = "#16a34a"; // green
-    } else if (td.textContent.trim() === "Pending") {
-      td.style.color = "#d97706"; // amber
-    }
-  });
+function renderRows(list) {
+  if (!list.length) {
+    return `
+    <tr class="empty-row">
+      <td colspan="5">No transactions yet. Add money to get started.</td>
+    </tr>`;
+  }
+
+  return list
+    .map((transaction) => {
+      const isDeposit = transaction.type === "deposit";
+      const direction = isDeposit ? "is-in" : "is-out";
+      return `
+    <tr>
+      <td class="cell-type"><span class="txn-icon ${direction}"><i class="fa-solid ${isDeposit ? "fa-arrow-down" : "fa-arrow-up"}" aria-hidden="true"></i></span><span class="txn-type">${isDeposit ? "Deposit" : "Withdrawal"}</span></td>
+      <td class="cell-desc">${escapeHTML(transaction.description)}</td>
+      <td class="cell-date">${escapeHTML(formatDate(transaction.date))}</td>
+      <td class="cell-status"><span class="status-badge ${statusClass(transaction.status)}">${escapeHTML(transaction.status)}</span></td>
+      <td class="cell-amount ${direction}">${isDeposit ? "+" : "\u2212"}\u20A6${formatAmount(transaction.amount)}</td>
+    </tr>
+  `;
+    })
+    .join("");
 }
 
 function renderFullTransactions(user) {
@@ -348,7 +401,6 @@ function renderFullTransactions(user) {
   });
 
   tbodyFull.innerHTML = renderRows(sorted);
-  colorStatuses(tbodyFull);
 }
 
 // =====================================================
@@ -356,51 +408,90 @@ function renderFullTransactions(user) {
 // =====================================================
 function sortByAmount() {
   ascending = !ascending;
-  if (ascending) {
-    chevron_down.classList.remove("fa-chevron-up");
-    chevron_down.classList.add("fa-chevron-down");
-  } else {
-    chevron_down.classList.remove("fa-chevron-down");
-    chevron_down.classList.add("fa-chevron-up");
-  }
+  // Keep every sort trigger's icon (header button + mobile toolbar) in sync
+  sortTriggers.forEach((trigger) => {
+    const icon = trigger.querySelector("i");
+    if (!icon) return;
+    icon.classList.toggle("fa-chevron-down", ascending);
+    icon.classList.toggle("fa-chevron-up", !ascending);
+  });
+  amountHeader?.setAttribute("aria-sort", ascending ? "ascending" : "descending");
   const user = JSON.parse(localStorage.getItem("currentUser"));
   if (user) renderFullTransactions(user);
 }
 
-chevron_down?.addEventListener("click", sortByAmount);
+sortTriggers.forEach((trigger) => trigger.addEventListener("click", sortByAmount));
 
 // =====================================================
 // --- Quick Actions: toggle inline forms ---
 // =====================================================
+function setFormError(el, message) {
+  el.textContent = message || "";
+  el.hidden = !message;
+}
+
 function closeAllActionForms() {
   sendForm.style.display = "none";
   addForm.style.display = "none";
+  actionSend.setAttribute("aria-expanded", "false");
+  actionAdd.setAttribute("aria-expanded", "false");
+  setFormError(sendError, "");
+  setFormError(addError, "");
 }
 
-actionSend.addEventListener("click", () => {
-  const isOpen = sendForm.style.display === "flex";
+function toggleActionForm(form, trigger, firstInput) {
+  const isOpen = form.style.display === "flex";
   closeAllActionForms();
-  sendForm.style.display = isOpen ? "none" : "flex";
+  if (!isOpen) {
+    form.style.display = "flex";
+    trigger.setAttribute("aria-expanded", "true");
+    firstInput.focus();
+  }
+}
+
+actionSend.addEventListener("click", () => toggleActionForm(sendForm, actionSend, input_send_to));
+actionAdd.addEventListener("click", () => toggleActionForm(addForm, actionAdd, input_deposit));
+
+// Press Enter in any field to submit that inline form
+[sendForm, addForm].forEach((form) => {
+  form.querySelectorAll("input").forEach((input) => {
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        form.querySelector("button").click();
+      }
+    });
+  });
 });
 
-actionAdd.addEventListener("click", () => {
-  const isOpen = addForm.style.display === "flex";
-  closeAllActionForms();
-  addForm.style.display = isOpen ? "none" : "flex";
-});
+// --- Transactions modal (open / close, Esc, focus handling) ---
+let modalOpener = null;
 
-actionTransactions.addEventListener("click", () => {
+function openTransactionsModal() {
+  modalOpener = document.activeElement;
   transactionsModal.classList.add("open");
-});
+  body.classList.add("modal-open");
+  closeTransactionsModal.focus();
+}
 
-closeTransactionsModal.addEventListener("click", () => {
+function closeModal() {
+  if (!transactionsModal.classList.contains("open")) return;
   transactionsModal.classList.remove("open");
-});
+  body.classList.remove("modal-open");
+  if (modalOpener && typeof modalOpener.focus === "function") modalOpener.focus();
+  modalOpener = null;
+}
+
+actionTransactions.addEventListener("click", openTransactionsModal);
+viewAllBtn?.addEventListener("click", openTransactionsModal);
+closeTransactionsModal.addEventListener("click", closeModal);
 
 transactionsModal.addEventListener("click", (e) => {
-  if (e.target === transactionsModal) {
-    transactionsModal.classList.remove("open");
-  }
+  if (e.target === transactionsModal) closeModal();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeModal();
 });
 
 // =====================================================
@@ -411,7 +502,7 @@ btn_deposit.addEventListener("click", () => {
   const amount = parseFloat(input_deposit.value);
 
   if (!amount || amount <= 0) {
-    alert("Invalid amount!");
+    setFormError(addError, "Invalid amount!");
     return;
   }
 
@@ -442,19 +533,19 @@ btn_send.addEventListener("click", () => {
   const amount = parseFloat(input_send_amount.value);
 
   if (!recipient) {
-    alert("Please enter a recipient username.");
+    setFormError(sendError, "Please enter a recipient username.");
     return;
   }
   if (recipient === user.username) {
-    alert("You can't send money to yourself.");
+    setFormError(sendError, "You can't send money to yourself.");
     return;
   }
   if (!amount || amount <= 0) {
-    alert("Invalid amount!");
+    setFormError(sendError, "Invalid amount!");
     return;
   }
   if (amount > user.balance) {
-    alert(`Insufficient funds! Available balance: ${user.balance.toLocaleString()}`);
+    setFormError(sendError, `Insufficient funds! Available balance: ${formatAmount(user.balance)}`);
     return;
   }
 
@@ -507,6 +598,14 @@ function doLogout() {
   passwordInput.value = "";
   messageDiv.style.display = "none";
   mobileMenu.classList.remove("open");
+  hamburgerBtn?.setAttribute("aria-expanded", "false");
+  setHamburgerIcon(false);
+  input_send_to.value = "";
+  input_send_amount.value = "";
+  input_deposit.value = "";
+  closeAllActionForms();
+  closeModal();
+  resetPasswordToggles();
 }
 
 logoutBtn.addEventListener("click", doLogout);
@@ -515,28 +614,26 @@ logoutBtnMobile?.addEventListener("click", doLogout);
 // =====================================================
 // --- Preserve User Status on Page Load ---
 // =====================================================
-window.addEventListener("load", () => {
-  if (localStorage.getItem("currentUser")) {
-    loginPanel.style.display = "none";
-    signupPanel.style.display = "none";
-    dashboard.style.display = "grid";
-    loadDashboard();
-  }
-});
+// This script is loaded at the end of <body>, so the DOM is ready: restore
+// immediately rather than waiting for the (large) background image to load.
+if (localStorage.getItem("currentUser")) {
+  loginPanel.style.display = "none";
+  signupPanel.style.display = "none";
+  dashboard.style.display = "grid";
+  loadDashboard();
+}
 
 // =====================================================
 // --- Dark / Light mode ---
 // =====================================================
 function applyTheme(theme) {
-  if (theme === "dark") {
-    body.classList.add("dark-theme");
-    themeIcon.textContent = "🌞";
-    if (mobileThemeIcon) mobileThemeIcon.textContent = "🌞";
-  } else {
-    body.classList.remove("dark-theme");
-    themeIcon.textContent = "🌙";
-    if (mobileThemeIcon) mobileThemeIcon.textContent = "🌙";
-  }
+  const isDark = theme === "dark";
+  body.classList.toggle("dark-theme", isDark);
+  // Moon = "switch to dark", sun = "switch to light"
+  const iconClass = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+  themeIcon.className = iconClass;
+  if (mobileThemeIcon) mobileThemeIcon.className = iconClass;
+  toggleButton.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
 }
 
 if (localStorage.getItem("theme") === "dark") {
@@ -560,6 +657,39 @@ mobileToggleButton?.addEventListener("click", toggleTheme);
 // =====================================================
 // --- Mobile menu toggle ---
 // =====================================================
+function setHamburgerIcon(isOpen) {
+  const icon = hamburgerBtn?.querySelector("i");
+  if (!icon) return;
+  icon.classList.toggle("fa-bars", !isOpen);
+  icon.classList.toggle("fa-xmark", isOpen);
+}
+
 hamburgerBtn?.addEventListener("click", () => {
-  mobileMenu.classList.toggle("open");
+  const isOpen = mobileMenu.classList.toggle("open");
+  hamburgerBtn.setAttribute("aria-expanded", String(isOpen));
+  hamburgerBtn.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+  setHamburgerIcon(isOpen);
+});
+
+// =====================================================
+// --- Password visibility toggles (login + signup) ---
+// =====================================================
+function setPasswordVisibility(toggle, visible) {
+  const input = toggle.parentElement.querySelector("input");
+  input.type = visible ? "text" : "password";
+  toggle.setAttribute("aria-pressed", String(visible));
+  toggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+  const icon = toggle.querySelector("i");
+  icon.classList.toggle("fa-eye", !visible);
+  icon.classList.toggle("fa-eye-slash", visible);
+}
+
+function resetPasswordToggles() {
+  passwordToggles.forEach((toggle) => setPasswordVisibility(toggle, false));
+}
+
+passwordToggles.forEach((toggle) => {
+  toggle.addEventListener("click", () => {
+    setPasswordVisibility(toggle, toggle.getAttribute("aria-pressed") !== "true");
+  });
 });
